@@ -1,0 +1,27 @@
+{
+  "name": "residential-status-calculator",
+  "version": "1.0.0",
+  "description": "Residential Status Calculator for Indian Income Tax Act, 1961 - Web Interface",
+  "main": "app.py",
+  "scripts": {
+    "install:python": "pip install -r requirements.txt",
+    "start": "python app.py",
+    "start:prod": "gunicorn --bind 0.0.0.0:5000 --workers 4 app:app",
+    "dev": "python app.py",
+    "test": "python -m pytest tests/ -v",
+    "lint": "flake8 app.py --max-line-length=120",
+    "format": "black app.py"
+  },
+  "keywords": [
+    "residential-status",
+    "income-tax",
+    "india",
+    "calculator",
+    "flask"
+  ],
+  "author": "",
+  "license": "MIT",
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}

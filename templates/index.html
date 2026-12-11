@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Residential Status Calculator - India</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}?v={{ version }}">
+    <meta name="description" content="Determine your residential status under the Indian Income Tax Act, 1961. Free online calculator for Individual, HUF, Firm, and Company.">
+    <meta name="theme-color" content="#4f46e5">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>Residential Status Calculator</h1>
+            <p class="subtitle">Determine your residential status under the Indian Income Tax Act, 1961</p>
+        </header>
+
+        <!-- Progress Steps Indicator -->
+        <nav class="progress-steps" aria-label="Calculation progress">
+            <div class="progress-step" data-step="1">
+                <div class="progress-step-circle">1</div>
+                <span class="progress-step-label">Person Type</span>
+            </div>
+            <div class="progress-step" data-step="2">
+                <div class="progress-step-circle">2</div>
+                <span class="progress-step-label">Year</span>
+            </div>
+            <div class="progress-step" data-step="3">
+                <div class="progress-step-circle">3</div>
+                <span class="progress-step-label">Questions</span>
+            </div>
+            <div class="progress-step" data-step="4">
+                <div class="progress-step-circle">4</div>
+                <span class="progress-step-label">Result</span>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            <!-- Step 1: Person Type Selection -->
+            <section id="step-person-type" class="step active" aria-labelledby="person-type-title">
+                <div class="card">
+                    <h2 id="person-type-title">Select Person Type</h2>
+                    <p class="step-description">Choose the type of person for whom you want to determine residential status</p>
+                    <div class="person-type-grid" role="radiogroup" aria-label="Person type selection">
+                        <button class="person-card" data-type="individual" role="radio" aria-checked="false" tabindex="0">
+                            <span class="person-icon" aria-hidden="true">👤</span>
+                            <h3>Individual</h3>
+                            <p>Natural person</p>
+                        </button>
+                        <button class="person-card" data-type="huf" role="radio" aria-checked="false" tabindex="0">
+                            <span class="person-icon" aria-hidden="true">👨‍👩‍👧‍👦</span>
+                            <h3>HUF</h3>
+                            <p>Hindu Undivided Family</p>
+                        </button>
+                        <button class="person-card" data-type="firm" role="radio" aria-checked="false" tabindex="0">
+                            <span class="person-icon" aria-hidden="true">🤝</span>
+                            <h3>Firm</h3>
+                            <p>Partnership firm / LLP</p>
+                        </button>
+                        <button class="person-card" data-type="company" role="radio" aria-checked="false" tabindex="0">
+                            <span class="person-icon" aria-hidden="true">🏢</span>
+                            <h3>Company</h3>
+                            <p>Indian or foreign company</p>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Step 2: Previous Year -->
+            <section id="step-year" class="step" aria-labelledby="year-title">
+                <div class="card">
+                    <h2 id="year-title">Select Previous Year</h2>
+                    <p class="step-description">Enter the previous year for which you want to check residential status</p>
+                    <div class="year-input-wrapper">
+                        <div class="year-display" aria-live="polite">
+                            <div class="year-label">Assessment Year</div>
+                            <div class="year-value" id="assessmentYearDisplay">—</div>
+                            <div class="year-hint">Previous Year: <span id="previousYearDisplay">—</span></div>
+                        </div>
+                        <div class="form-group">
+                            <label for="previousYear">Previous Year <span class="required-mark" aria-hidden="true">*</span></label>
+                            <input type="number"
+                                   id="previousYear"
+                                   min="1961"
+                                   max="2030"
+                                   class="form-input"
+                                   placeholder="e.g., 2023"
+                                   aria-describedby="year-hint"
+                                   autocomplete="off">
+                            <small id="year-hint" class="form-hint">Enter the financial year start (e.g., 2023 for FY 2023-24)</small>
+                        </div>
+                        <button id="btnNextYear" class="btn btn-primary" disabled>Continue</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Step 3: Questions -->
+            <section id="step-questions" class="step" aria-labelledby="questions-title">
+                <div class="card">
+                    <div class="step-header">
+                        <h2 id="questions-title">Questions</h2>
+                        <div class="progress-indicator" aria-live="polite">
+                            <span id="currentQuestion">1</span> of <span id="totalQuestions">1</span> sections
+                        </div>
+                    </div>
+                    <div id="questionsContainer" role="form"></div>
+                    <div class="form-actions">
+                        <button id="btnPrevious" class="btn btn-secondary" style="display: none;">← Previous</button>
+                        <button id="btnNext" class="btn btn-primary">Next →</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Step 4: Result -->
+            <section id="step-result" class="step" aria-labelledby="result-title">
+                <div class="card result-card">
+                    <div class="result-header">
+                        <h2 id="result-title">Your Residential Status</h2>
+                        <span id="resultBadge" class="result-badge" aria-live="polite"></span>
+                    </div>
+                    <div class="result-content">
+                        <p id="resultText" class="result-text"></p>
+                        <div class="result-details">
+                            <div class="detail-item">
+                                <span class="detail-label">Previous Year</span>
+                                <span id="detailPreviousYear" class="detail-value"></span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Assessment Year</span>
+                                <span id="detailAssessmentYear" class="detail-value"></span>
+                            </div>
+                            <div class="detail-item">
+                                <span class="detail-label">Person Type</span>
+                                <span id="detailPersonType" class="detail-value"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="result-actions">
+                        <button id="btnNewCalculation" class="btn btn-primary">← New Calculation</button>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <p>Based on <strong>Income Tax Act, 1961</strong> | For informational purposes only. <br>Consult a qualified tax professional for advice specific to your situation.</p>
+            <p style="margin-top:8px; opacity:0.6; font-size:0.75rem;">Build: <span id="buildVersion">v{{ version }}</span></p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js') }}?v={{ version }}"></script>
+</body>
+</html>
